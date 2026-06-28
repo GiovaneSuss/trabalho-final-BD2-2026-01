@@ -1,0 +1,6 @@
+SETNX db:version "1.0"
+SETNX db:created_at "2026-06-28"
+SETNX db:projeto "Fila de Pedidos - Trabalho Final BD2"
+SETNX contador:clientes 0
+SETNX contador:produtos 0
+SETNX contador:pedidos 0
