@@ -112,7 +112,7 @@ O output também é salvo automaticamente em `output/queries_YYYY-MM-DD_HH-MM-SS
 | 6 | `SMEMBERS` / `SCARD` | Set | Todos os pedidos de um cliente |
 | 7 | `ZREVRANGE ... WITHSCORES` | Sorted Set | Top 5 produtos mais vendidos |
 | 8 | `LMOVE fila:pendentes fila:processando` | List | Avançar pedido na fila |
-| 9 | `ZREVRANGEBYSCORE ... +inf 500` | Sorted Set | Produtos com mais de 500 vendas |
+| 9 | `ZREVRANGEBYSCORE ... +inf 1050` | Sorted Set | Produtos com mais de 1050 vendas |
 | 10 | `DBSIZE` / `GET contador:*` / `ZCARD` | String / Geral | Visão geral do banco |
 
 ---
