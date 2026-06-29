@@ -1,0 +1,248 @@
+════════════════════════════════════════════════════════════════════
+  Fila de Pedidos — Trabalho Final BD2
+  Redis NoSQL — Consultas Demonstrativas
+  Data/Hora : 29/06/2026 10:50:04
+  Nota: tempo inclui overhead do docker exec (~5-15ms por chamada)
+════════════════════════════════════════════════════════════════════
+
+╔══════════════════════════════════════════════════════╗
+║  Query 1 — Dados completos de um cliente [Hash]      ║
+╚══════════════════════════════════════════════════════╝
+  Comando : HGETALL cliente:1
+
+nome
+Sandra Lima
+email
+sandralima1@email.com
+telefone
+51900017821
+endereco
+Av. Brasil, 429, Canoas
+
+  ┌─ Análise ─────────────────────────────────────────────────────
+  │  Tempo de execução:       1100.072ms
+  │  Tipo de busca:             Lookup direto por chave exata
+  │  Complexidade:              O(N) — N = número de campos
+  │  Encoding interno:          listpack
+  │  Memória da chave:         168 bytes
+  │  Elementos:                 4 campos de 4 campos totais
+  └───────────────────────────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Query 2 — Dados completos de um pedido [Hash]       ║
+╚══════════════════════════════════════════════════════╝
+  Comando : HGETALL pedido:100
+
+cliente_id
+223
+itens
+X-Bacon x1, Sorvete G x3, Fritas M x3
+valor_total
+103.40
+status
+concluido
+criado_em
+2026-06-23T18:34:17
+atualizado_em
+2026-06-23T19:10:20
+
+  ┌─ Análise ─────────────────────────────────────────────────────
+  │  Tempo de execução:       274.403ms
+  │  Tipo de busca:             Lookup direto por chave exata
+  │  Complexidade:              O(N) — N = número de campos
+  │  Encoding interno:          listpack
+  │  Memória da chave:         248 bytes
+  │  Elementos:                 6 campos de 6 campos totais
+  └───────────────────────────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Query 3 — Buscar campos específicos de um pedido [Hash]  ║
+╚══════════════════════════════════════════════════════╝
+  Comando : HGET pedido:100 status
+
+concluido
+
+  Comando : HMGET pedido:100 cliente_id valor_total status
+
+223
+103.40
+concluido
+
+  ┌─ Análise ─────────────────────────────────────────────────────
+  │  Tempo de execução:       289.706ms (HGET) / 304.286ms (HMGET)
+  │  Tipo de busca:             Lookup de campo específico em Hash
+  │  Complexidade:              O(1) HGET — O(N) HMGET onde N = campos pedidos
+  │  Encoding interno:          listpack
+  │  Memória da chave:         248 bytes
+  │  Elementos:                 1 / 3 campos pedidos de 6 totais
+  └───────────────────────────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Query 4 — Resumo de pedidos por status [List]       ║
+╚══════════════════════════════════════════════════════╝
+  Comando : LLEN fila:pendentes / processando / concluidos / cancelados
+
+  pendentes:       1001
+  processando:     970
+  concluidos:      2540
+  cancelados:      489
+
+  ┌─ Análise ─────────────────────────────────────────────────────
+  │  Tempo de execução:       1190.111ms (4 chamadas LLEN)
+  │  Tipo de busca:             Leitura de metadado de List (sem varredura)
+  │  Complexidade:              O(1) por LLEN — Redis mantém contador interno
+  │  Encoding interno:          listpack
+  │  Elementos:                 5000 de 5000 pedidos contabilizados
+  └───────────────────────────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Query 5 — Listar os 10 primeiros pedidos pendentes [List]  ║
+╚══════════════════════════════════════════════════════╝
+  Comando : LRANGE fila:pendentes 0 9
+
+4998
+4996
+4994
+4989
+4986
+4983
+4979
+4973
+4968
+4951
+
+  ┌─ Análise ─────────────────────────────────────────────────────
+  │  Tempo de execução:       264.966ms
+  │  Tipo de busca:             Acesso por intervalo de índice em List
+  │  Complexidade:              O(S+N) — S = offset, N = elementos retornados
+  │  Encoding interno:          listpack
+  │  Memória da chave:         3640 bytes
+  │  Elementos:                 10 elementos de 1001 na fila
+  └───────────────────────────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Query 6 — Todos os pedidos de um cliente [Set]      ║
+╚══════════════════════════════════════════════════════╝
+  Comando : SMEMBERS cliente:1:pedidos
+
+404
+809
+1847
+1927
+2495
+2756
+4058
+4524
+4989
+
+  Comando : SCARD cliente:1:pedidos  (total de pedidos do cliente)
+
+9
+
+  ┌─ Análise ─────────────────────────────────────────────────────
+  │  Tempo de execução:       272.559ms
+  │  Tipo de busca:             Leitura completa de Set (todos os membros)
+  │  Complexidade:              O(N) — N = elementos do Set
+  │  Encoding interno:          intset
+  │  Memória da chave:         96 bytes
+  │  Elementos:                 9 elementos de 9 elementos totais
+  └───────────────────────────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Query 7 — Top 5 produtos mais vendidos [Sorted Set]  ║
+╚══════════════════════════════════════════════════════╝
+  Comando : ZREVRANGE ranking:produtos 0 4 WITHSCORES
+
+produto:5
+1135
+produto:3
+1064
+produto:2
+1052
+produto:8
+1051
+produto:11
+1042
+
+  ┌─ Análise ─────────────────────────────────────────────────────
+  │  Tempo de execução:       306.724ms
+  │  Tipo de busca:             Acesso por rank em Sorted Set (skiplist + hashtable)
+  │  Complexidade:              O(log N + M) — N = total, M = retornados
+  │  Encoding interno:          listpack
+  │  Memória da chave:         384 bytes
+  │  Elementos:                 5 elementos de 20 no ranking
+  └───────────────────────────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Query 8 — Avançar pedido na fila: pendente → processando [List]  ║
+╚══════════════════════════════════════════════════════╝
+  Comando : LMOVE fila:pendentes fila:processando RIGHT LEFT
+
+  Antes:
+    pendentes:       1001
+    processando:     970
+
+  Pedido movido: pedido 13
+
+  Depois:
+    pendentes:       1000
+    processando:     971
+
+  ┌─ Análise ─────────────────────────────────────────────────────
+  │  Tempo de execução:       313.304ms
+  │  Tipo de busca:             Transferência atômica entre duas Lists
+  │  Complexidade:              O(1) — operação atômica, sem varredura
+  │  Encoding interno:          listpack
+  │  Memória da chave:         3640 bytes
+  │  Elementos:                 1 movido (pop direita → push esquerda)
+  └───────────────────────────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Query 9 — Produtos com mais de 1050 vendas [Sorted Set]  ║
+╚══════════════════════════════════════════════════════╝
+  Comando : ZREVRANGEBYSCORE ranking:produtos +inf 1050 WITHSCORES
+
+produto:5
+1135
+produto:3
+1064
+produto:2
+1052
+produto:8
+1051
+
+  ┌─ Análise ─────────────────────────────────────────────────────
+  │  Tempo de execução:       267.511ms
+  │  Tipo de busca:             Busca por intervalo de score em Sorted Set (skiplist)
+  │  Complexidade:              O(log N + M) — N = total, M = retornados
+  │  Encoding interno:          listpack
+  │  Memória da chave:         384 bytes
+  │  Elementos:                 4 produtos de 20 no ranking
+  └───────────────────────────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Query 10 — Visão geral do banco [String / Sorted Set]  ║
+╚══════════════════════════════════════════════════════╝
+  Comando : DBSIZE | GET contador:* | ZCARD ranking:produtos
+
+  Total de chaves no banco:        6031
+  Total de clientes:               500
+  Total de produtos:               20
+  Total de pedidos:                5000
+  Produtos no ranking:             20
+  Versao do banco:                 1.0
+  Data de criacao:                 2026-06-29
+
+  ┌─ Análise ─────────────────────────────────────────────────────
+  │  Tempo de execução:       2013.238ms (7 chamadas)
+  │  Tipo de busca:             Lookups diretos em Strings + metadados do servidor
+  │  Complexidade:              O(1) por GET/DBSIZE/ZCARD
+  │  Encoding interno:          embstr (Strings curtas)
+  │  Elementos:                 7 valores recuperados
+  └───────────────────────────────────────────────────────────────
+
+════════════════════════════════════════════════════════════════════
+  Consultas concluidas.
+  Arquivo salvo em: scripts/../output/queries_2026-06-29_10-50-04.txt
+════════════════════════════════════════════════════════════════════
+
