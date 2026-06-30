@@ -196,10 +196,10 @@ printf "  │  %-26s %s\n" "Elementos:"        "1 movido (pop direita → push e
 echo   "  └───────────────────────────────────────────────────────────────"
 
 # ─────────────────────────────────────────────────────────────
-sep "Query 9 — Produtos com mais de 500 vendas [Sorted Set]"
-cmd "ZREVRANGEBYSCORE ranking:produtos +inf 500 WITHSCORES"
+sep "Query 9 — Produtos com mais de 1050 vendas [Sorted Set]"
+cmd "ZREVRANGEBYSCORE ranking:produtos +inf 1050 WITHSCORES"
 TOTAL_RANK=$($R ZCARD ranking:produtos)
-T=$(ts); RESULT=$($R ZREVRANGEBYSCORE ranking:produtos +inf 500 WITHSCORES); US=$(elapsed $T)
+T=$(ts); RESULT=$($R ZREVRANGEBYSCORE ranking:produtos +inf 1050 WITHSCORES); US=$(elapsed $T)
 echo "$RESULT"
 RET_COUNT=$(echo "$RESULT" | grep -c "produto:" || true)
 analise "ranking:produtos" \
